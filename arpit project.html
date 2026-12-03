@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LPU CrowdGuard · Campus Crowd Monitor</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121c31;
+      --bd: #0f0d7c;
+      --tx: #e8eefc;
+      --mut: #5b5e64;
+      --ac: #a20df8;
+      --ok: #54fc2a;
+      --wn: #eca413;
+      --cr: #c5152a;
+      color-scheme: dark;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 600px at 20% -10%, #1a2a52, var(--bg));
+      color: var(--tx);
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh
+    }
+
+    button,
+    input,
+    select {
+      font: inherit
+    }
+
+    .hide {
+      display: none !important
+    }
+
+    .btn {
+      background: var(--ac);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: 600
+    }
+
+    .btn.g {
+      background: #1b2a49;
+      border: 1px solid var(--bd)
+    }
+
+    .btn.r {
+      background: var(--cr)
+    }
+
+    .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed
+    }
+
+    .btn.sm {
+      padding: 5px 10px;
+      font-size: 13px
+    }
+
+    input,
+    select {
+      width: 100%;
+      background: #0c1527;
+      border: 1px solid var(--bd);
+      color: var(--tx);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 4px 0 10px
+    }
+
+    label {
+      font-size: 13px;
+      color: var(--mut)
+    }
+
+    #auth {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 32px;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 20px;
+      align-items: center;
+      min-height: 100vh
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 50px);
+      line-height: 1.1;
+      margin: 10px 0
+    }
+
+    .hero h1 span {
+      color: var(--ac)
+    }
+
+    .hero p {
+      color: var(--mut);
+      max-width: 520px
+    }
+
+    .pill {
+      display: inline-block;
+      border: 1px solid var(--bd);
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: var(--mut);
+      margin: 4px 6px 0 0
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: .3px
+    }
+
+    .logo i {
+      font-style: normal;
+      color: var(--ac)
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 16px;
+      padding: 22px
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px
+    }
+
+    .tabs button {
+      flex: 1;
+      background: transparent;
+      border: 1px solid var(--bd);
+      color: var(--mut);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer
+    }
+
+    .tabs button.on {
+      background: var(--ac);
+      color: #fff;
+      border-color: var(--ac)
+    }
+
+    .err {
+      color: var(--cr);
+      font-size: 13px;
+      min-height: 18px;
+      margin-bottom: 6px
+    }
+
+    .ok {
+      color: var(--ok);
+      font-size: 13px
+    }
+
+    .note {
+      background: #0c1527;
+      border: 1px dashed var(--bd);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: var(--wn);
+      margin-bottom: 10px
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--bd);
+      background: #0d162a;
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 5
+    }
+
+    main {
+      padding: 20px;
+      max-width: 1400px;
+      margin: 0 auto
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .role {
+      font-size: 12px;
+      border-radius: 99px;
+      padding: 2px 10px;
+      background: #1b2a49;
+      border: 1px solid var(--bd)
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      padding: 14px
+    }
+
+    .kpi small {
+      color: var(--mut)
+    }
+
+    .kpi b {
+      display: block;
+      font-size: 28px
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+      gap: 14px
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      padding: 12px
+    }
+
+    .hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px
+    }
+
+    canvas {
+      width: 100%;
+      display: block;
+      border-radius: 10px;
+      background: #050a14
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 99px;
+      padding: 3px 10px
+    }
+
+    .s0 {
+      background: #12382c;
+      color: var(--ok)
+    }
+
+    .s1 {
+      background: #3d3012;
+      color: var(--wn)
+    }
+
+    .s2 {
+      background: #4a1520;
+      color: var(--cr)
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 10px 0;
+      font-size: 12px;
+      color: var(--mut)
+    }
+
+    .stats b {
+      display: block;
+      color: var(--tx);
+      font-size: 16px
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 14px;
+      margin-top: 14px
+    }
+
+    .al {
+      border-left: 4px solid var(--wn);
+      background: #0c1527;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 13px
+    }
+
+    .al.c {
+      border-color: var(--cr)
+    }
+
+    .al.d {
+      opacity: .5
+    }
+
+    .scroll {
+      overflow-x: auto
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px
+    }
+
+    td,
+    th {
+      padding: 6px;
+      border-bottom: 1px solid var(--bd);
+      text-align: left
+    }
+
+    #toast {
+      position: fixed;
+      right: 14px;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      background: var(--cr);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      max-width: 320px;
+      font-weight: 600;
+      z-index: 20
+    }
+
+    @media(max-width:820px) {
+      #auth {
+        grid-template-columns: 1fr;
+        padding-top: 24px
+      }
+
+      .two {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .lg {
+      width: 40px;
+      height: 40px;
+      flex: none
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .brand b {
+      font-size: 19px;
+      line-height: 1.1;
+      display: block
+    }
+
+    .brand small {
+      display: block;
+      color: var(--mut);
+      font-size: 11px;
+      font-weight: 500
+    }
+
+    .brand i {
+      font-style: normal;
+      color: var(--ac)
+    }
+
+    .banner {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, #3a2210, #14234a);
+      border: 1px solid #f47b2066;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      font-size: 14px
+    }
+
+    .br {
+      display: grid;
+      grid-template-columns: 104px 1fr 34px 104px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 9px;
+      font-size: 13px
+    }
+
+    .bar {
+      height: 10px;
+      background: #0c1527;
+      border-radius: 9px;
+      overflow: hidden
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      transition: width .6s
+    }
+
+    .br .badge {
+      text-align: center
+    }
+
+    .sec {
+      margin-top: 14px
+    }
+
+    h2 {
+      font-size: 16px;
+      margin: 18px 0 10px
+    }
+
+    .cams {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px
+    }
+
+    .flow {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      flex-wrap: wrap
+    }
+
+    .flow div {
+      flex: 1;
+      min-width: 150px;
+      background: linear-gradient(135deg, #1a2a52, #2a1a12);
+      border: 1px solid #f47b2055;
+      border-radius: 12px;
+      padding: 12px;
+      font-weight: 700
+    }
+
+    .flow small {
+      display: block;
+      color: var(--mut);
+      font-weight: 500
+    }
+
+    .flow span {
+      align-self: center;
+      color: var(--ac);
+      font-size: 22px
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <style>
+    #map {
+      height: 400px;
+      border-radius: 10px;
+      background: #0a1324
+    }
+
+    .mk {
+      position: relative;
+      width: 0;
+      height: 0
+    }
+
+    .mk .c {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #fff;
+      font: 700 12px system-ui;
+      border: 2px solid #8fa0c4;
+      box-shadow: 0 0 0 2px #0006
+    }
+
+    .mk .l {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate(-50%, 0);
+      white-space: nowrap;
+      font: 600 11px system-ui;
+      color: #fff;
+      text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 6px #000
+    }
+
+    .mk.ac .c {
+      border-color: #fff
+    }
+
+    .mapnote {
+      color: var(--mut);
+      font-size: 11px;
+      margin-top: 6px
+    }
+  </style>
+</head>
+
+<body>
+
+  <section id="auth">
+    <div class="hero">
+      <div class="brand"><svg class="lg" viewBox="0 0 48 48" aria-label="LPU logo">
+          <path d="M24 2 44 9v15c0 12-9 19-20 22C13 43 4 36 4 24V9z" fill="#14234a" stroke="#f47b20"
+            stroke-width="2.5" /><text x="24" y="29" text-anchor="middle" font-size="14" font-weight="800" fill="#fff"
+            font-family="system-ui,sans-serif">LPU</text>
+        </svg>
+        <div><b>LPU <i>CrowdGuard</i></b><small>Campus Crowd Intelligence</small></div>
+      </div>
+      <h1>Know the <span>campus crowd</span> before you walk into it</h1>
+      <p>Live crowd levels for every academic block and facility at LPU, class-exit alerts and a smart route advisor so
+        students and staff can change direction and reach on time.</p>
+      <span class="pill">12 live campus cameras</span><span class="pill">Mess advisor</span><span
+        class="pill">Class-exit alerts</span><span class="pill">Smart route advisor</span><span class="pill">Role-based
+        access</span>
+    </div>
+    <div class="panel">
+      <div class="tabs"><button data-t="login" class="on">Login</button><button
+          data-t="register">Register</button><button data-t="forgot">Forgot</button></div>
+      <div id="f-login"><label>Email</label><input id="l-e" type="email"
+          autocomplete="username" placeholder="you@example.com"><label>Password</label><input id="l-p" type="password"
+          autocomplete="current-password">
+        <div class="err" id="l-err"></div><button class="btn" id="l-go" style="width:100%">Sign in</button>
+      </div>
+      <div id="f-register" class="hide"><label>Full name (letters only, no numbers)</label><input id="r-n" autocomplete="name" maxlength="60"
+          placeholder="e.g. Arpit Kumar"><label>Email</label><input id="r-e" type="email" autocomplete="email"
+          placeholder="you@example.com"><label>Password (8+ chars, letter and number)</label><input id="r-p" type="password"
+          autocomplete="new-password"><label>Confirm password</label><input id="r-c"
+          type="password"><label>Role</label><select id="r-r">
+          <option value="volunteer">Volunteer</option>
+          <option value="admin">Admin</option>
+        </select>
+        <div id="r-ad" class="hide"><label>Admin invite code</label><input id="r-code" placeholder="CROWD2026"></div>
+        <div class="err" id="r-err"></div><button class="btn" id="r-go" style="width:100%">Create account</button>
+      </div>
+      <div id="f-forgot" class="hide">
+        <div id="fg1"><label>Registered email</label><input id="g-e" type="email"><button class="btn" id="g-go"
+            style="width:100%">Send reset code</button></div>
+        <div id="fg2" class="hide">
+          <div class="note" id="g-note"></div><label>6-digit code</label><input id="g-c" inputmode="numeric"><label>New
+            password</label><input id="g-p" type="password"><button class="btn" id="g-set" style="width:100%">Reset
+            password</button>
+        </div>
+        <div class="err" id="g-err"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="app" class="hide">
+    <header>
+      <div class="brand"><svg class="lg" viewBox="0 0 48 48" aria-label="LPU logo">
+          <path d="M24 2 44 9v15c0 12-9 19-20 22C13 43 4 36 4 24V9z" fill="#14234a" stroke="#f47b20"
+            stroke-width="2.5" /><text x="24" y="29" text-anchor="middle" font-size="14" font-weight="800" fill="#fff"
+            font-family="system-ui,sans-serif">LPU</text>
+        </svg>
+        <div><b>LPU <i>CrowdGuard</i></b><small>Campus Crowd Intelligence · Phagwara</small></div>
+      </div>
+      <div class="row"><span id="who"></span><span class="role" id="role"></span><button class="btn g sm"
+          id="mute">Sound on</button><button class="btn r sm" id="out">Logout</button></div>
+    </header>
+    <main>
+      <div class="banner">
+        <div id="cx"></div>
+        <div class="row"><button class="btn sm" id="sim">Simulate class exit</button><button class="btn g sm"
+            id="demo">▶ Run demo</button></div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><small>People detected (campus)</small><b id="k1">0</b></div>
+        <div class="kpi"><small>Avg density (p/m²)</small><b id="k2">0</b></div>
+        <div class="kpi"><small>Zones at risk</small><b id="k3">0</b></div>
+        <div class="kpi"><small>Open alerts</small><b id="k4">0</b></div>
+      </div>
+      <div class="two">
+        <div class="panel">
+          <div class="hd"><b>Live campus map</b><span class="row" style="gap:8px"><small style="color:var(--mut)">size =
+                people · colour = crowd level</small><button class="btn g sm" id="mapEdit">Edit
+                positions</button><button class="btn g sm hide" id="mapReset">Reset</button></span></div>
+          <div id="map"></div>
+          <div class="mapnote">Real LPU campus map (satellite / street). Orange line = recommended route. White ring =
+            academic block. Use "Edit positions" to drag each marker onto its exact building.</div>
+        </div>
+        <div class="panel">
+          <div class="hd"><b>Route advisor</b></div><label>From</label><select id="rf"></select><label>To</label><select
+            id="rt"></select>
+          <div id="rr"></div>
+        </div>
+      </div>
+      <div class="two sec">
+        <div class="panel">
+          <div class="hd"><b>🎓 Reach class on time</b></div>
+          <div class="row">
+            <div style="flex:1"><label>I am a</label><select id="pr">
+                <option value="s">Student</option>
+                <option value="f">Faculty</option>
+              </select></div>
+            <div style="flex:1"><label>Class starts in (min)</label><input id="pm" type="number" min="1" max="60"
+                value="8"></div>
+          </div>
+          <div class="row">
+            <div style="flex:1"><label>I am at</label><select id="pf"></select></div>
+            <div style="flex:1"><label>Class block</label><select id="pt"></select></div>
+          </div>
+          <div id="po"></div>
+        </div>
+        <div class="panel">
+          <div class="hd"><b>🍽️ Mess advisor</b><small style="color:var(--mut)">from "I am at"</small></div>
+          <div id="mo"></div>
+        </div>
+      </div>
+      <div class="two sec">
+        <div class="panel">
+          <div class="hd"><b>People trend</b></div><canvas id="tr" width="640" height="200"></canvas>
+        </div>
+        <div class="panel">
+          <div class="hd"><b>Building-wise crowd</b></div>
+          <div id="bl"></div>
+        </div>
+      </div>
+      <h2>Live cameras · students and facilities</h2>
+      <div class="row" style="margin-bottom:12px"><label><input type="checkbox" id="hm"
+            style="width:auto;margin:0 6px 0 0">Heatmap</label><label><input type="checkbox" id="bx" checked
+            style="width:auto;margin:0 6px 0 0">Detection boxes</label>
+        <span style="flex:1"></span><span id="adm" class="row hide"><label>Warn</label><input id="th1" type="number"
+            step=".1" value="1.5" style="width:70px;margin:0"><label>Critical</label><input id="th2" type="number"
+            step=".1" value="2.5" style="width:70px;margin:0"><label>Class exit at minute</label><input id="exm"
+            type="number" min="0" max="59" value="50" style="width:70px;margin:0"><select id="sz"
+            style="width:auto;margin:0"></select><button class="btn sm" id="surge">Simulate surge</button></span>
+      </div>
+      <div class="cams" id="cams"></div>
+      <div class="two">
+        <div class="panel">
+          <div class="hd"><b>Alerts</b><button class="btn g sm" id="clr">Clear resolved</button></div>
+          <div id="als"></div>
+        </div>
+        <div class="panel hide" id="usr"><b>Users (admin)</b>
+          <div class="scroll">
+            <table id="ut"></table>
+          </div>
+        </div>
+      </div>
+      <h2>How it works in production</h2>
+      <div class="flow">
+        <div>📹 CCTV streams<small>existing campus cameras</small></div><span>→</span>
+        <div>🧠 People detection<small>YOLO on a GPU server</small></div><span>→</span>
+        <div>🗄️ Count API<small>per-zone counts every second</small></div><span>→</span>
+        <div>📊 CrowdGuard<small>map, alerts, routes</small></div>
+      </div>
+      <footer class="brand" style="margin:28px 0 10px;justify-content:center"><svg class="lg" viewBox="0 0 48 48">
+          <path d="M24 2 44 9v15c0 12-9 19-20 22C13 43 4 36 4 24V9z" fill="#14234a" stroke="#f47b20"
+            stroke-width="2.5" /><text x="24" y="29" text-anchor="middle" font-size="14" font-weight="800" fill="#fff"
+            font-family="system-ui,sans-serif">LPU</text>
+        </svg>
+        <div><b>LPU <i>CrowdGuard</i></b><small>Lovely Professional University · Hackathon prototype · simulated
+            data</small></div>
+      </footer>
+    </main>
+  </section>
+  <div id="toast" class="hide"></div>
+
+  <script>
+    const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+    const mem = {}; const st = { get(k) { try { return localStorage.getItem(k) } catch (e) { return mem[k] || null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { mem[k] = v } } };
+    const users = () => { try { return JSON.parse(st.get('cg_users') || '[]') } catch (e) { return [] } }, saveU = u => st.set('cg_users', JSON.stringify(u));
+    const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''), unhex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+    function sha256(s) {
+      const K = [], H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+      for (let c = 2, n = 0; n < 64; c++) { let p = true; for (let d = 2; d * d <= c; d++) if (c % d == 0) { p = false; break } if (p) K[n++] = (Math.cbrt(c) % 1 * 4294967296) | 0 }
+      const b = [...new TextEncoder().encode(s)], l = b.length * 8; b.push(0x80); while (b.length % 64 != 56) b.push(0);
+      for (let i = 7; i >= 0; i--) b.push(i > 3 ? 0 : (l >>> (i * 8)) & 255);
+      const w = new Array(64), h = H.slice(), r = (x, n) => (x >>> n) | (x << (32 - n));
+      for (let o = 0; o < b.length; o += 64) {
+        for (let i = 0; i < 16; i++) w[i] = (b[o + 4 * i] << 24) | (b[o + 4 * i + 1] << 16) | (b[o + 4 * i + 2] << 8) | b[o + 4 * i + 3];
+        for (let i = 16; i < 64; i++) { const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0 }
+        let [a, bb, c, d, e, f, g, hh] = h;
+        for (let i = 0; i < 64; i++) { const t1 = (hh + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0; hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0 }
+        [a, bb, c, d, e, f, g, hh].forEach((v, i) => h[i] = (h[i] + v) | 0)
+      }
+      return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('')
+    }
+    async function hp(pw, salt) {
+      if (window.crypto && crypto.subtle) { try { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: unhex(salt), iterations: 150000, hash: 'SHA-256' }, k, 256)) } catch (e) { } }
+      let h = salt + pw; for (let i = 0; i < 3000; i++) h = sha256(h + salt); return h
+    }
+    const newSalt = () => hex((window.crypto || window.msCrypto).getRandomValues(new Uint8Array(16)));
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let sess = null; try { sess = JSON.parse(sessionStorage.getItem('cg_s') || 'null') } catch (e) { }
+    const me = () => sess && sess.exp > Date.now() ? users().find(u => u.email === sess.email) : null;
+    const okName = n => /^\p{L}[\p{L}\p{M}\s.'\-]{1,59}$/u.test(n), okEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e), okPw = p => p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
+
+    $$('.tabs button').forEach(b => b.onclick = () => { $$('.tabs button').forEach(x => x.classList.toggle('on', x === b));['login', 'register', 'forgot'].forEach(t => $('#f-' + t).classList.toggle('hide', t !== b.dataset.t)) });
+    $('#r-n').oninput = e => { const v = e.target.value.replace(/[^\p{L}\p{M}\s.'\-]/gu, ''); if (v !== e.target.value) { e.target.value = v; $('#r-err').textContent = 'Numbers are not allowed in the name.' } };
+    $('#r-r').onchange = e => $('#r-ad').classList.toggle('hide', e.target.value !== 'admin');
+    let fails = 0, lockTo = 0;
+    $('#l-go').onclick = async () => {
+      const e = $('#l-e').value.trim().toLowerCase(), p = $('#l-p').value, er = $('#l-err'); er.textContent = '';
+      if (Date.now() < lockTo) return er.textContent = 'Too many attempts. Wait ' + Math.ceil((lockTo - Date.now()) / 1000) + 's.';
+      if (!okEmail(e) || !p) return er.textContent = 'Enter a valid email and password.';
+      const u = users().find(x => x.email === e); const h = await hp(p, u ? u.salt : newSalt());
+      if (!u || u.hash !== h) { if (++fails >= 5) { lockTo = Date.now() + 30000; fails = 0 } return er.textContent = 'Invalid email or password.' }
+      fails = 0; sess = { email: e, exp: Date.now() + 8 * 36e5 }; try { sessionStorage.setItem('cg_s', JSON.stringify(sess)) } catch (x) { } location.hash = 'dashboard'; route()
+    };
+    $('#r-go').onclick = async () => {
+      const er = $('#r-err'), btn = $('#r-go'); er.textContent = '';
+      try {
+        const n = $('#r-n').value.trim().replace(/\s+/g, ' '), e = $('#r-e').value.trim().toLowerCase(), p = $('#r-p').value, r = $('#r-r').value;
+        if (!n) return er.textContent = 'Enter your name.';
+        if (!okName(n)) return er.textContent = 'Name should have letters only, no numbers.';
+        if (!e) return er.textContent = 'Enter your email.';
+        if (!okEmail(e)) return er.textContent = 'Invalid email.';
+        if (!p) return er.textContent = 'Enter a password.';
+        if (!okPw(p)) return er.textContent = 'Password needs 8+ characters with a letter and a number.';
+        if (p !== $('#r-c').value) return er.textContent = 'Passwords do not match.';
+        if (r === 'admin' && $('#r-code').value.trim() !== 'CROWD2026') return er.textContent = 'Wrong admin invite code.';
+        const us = users(); if (us.some(u => u.email === e)) return er.textContent = 'Email already registered. Please sign in.';
+        btn.disabled = true; btn.textContent = 'Creating...';
+        const salt = newSalt(); us.push({ name: n, email: e, role: r, salt, hash: await hp(p, salt) }); saveU(us);
+        sess = { email: e, exp: Date.now() + 8 * 36e5 }; try { sessionStorage.setItem('cg_s', JSON.stringify(sess)) } catch (x) { }
+        ['r-n', 'r-e', 'r-p', 'r-c', 'r-code'].forEach(id => $('#' + id).value = '');
+        location.hash = 'dashboard'; route();
+      } catch (x) { er.textContent = 'Could not create the account. Please try again.'; console.error(x) }
+      finally { btn.disabled = false; btn.textContent = 'Create account' }
+    };
+    ['l-e', 'l-p'].forEach(id => $('#' + id).addEventListener('keydown', e => { if (e.key === 'Enter') $('#l-go').click() }));
+    ['r-n', 'r-e', 'r-p', 'r-c', 'r-code'].forEach(id => $('#' + id).addEventListener('keydown', e => { if (e.key === 'Enter') $('#r-go').click() }));
+    let rst = null;
+    $('#g-go').onclick = () => {
+      const e = $('#g-e').value.trim().toLowerCase(), er = $('#g-err'); er.textContent = '';
+      if (!okEmail(e)) return er.textContent = 'Enter a valid email.';
+      if (!users().some(u => u.email === e)) return er.textContent = 'No account with this email.';
+      rst = { e, c: String(100000 + Math.floor(Math.random() * 900000)), x: Date.now() + 6e5 }; $('#fg1').classList.add('hide'); $('#fg2').classList.remove('hide');
+      $('#g-note').textContent = 'Demo mode (no email server): your reset code is ' + rst.c + ' (valid 10 min).'
+    };
+    $('#g-set').onclick = async () => {
+      const er = $('#g-err'); if (!rst || Date.now() > rst.x || $('#g-c').value.trim() !== rst.c) return er.textContent = 'Invalid or expired code.';
+      const p = $('#g-p').value; if (!okPw(p)) return er.textContent = 'Password needs 8+ characters with a letter and a number.';
+      const us = users(), u = us.find(x => x.email === rst.e); u.salt = newSalt(); u.hash = await hp(p, u.salt); saveU(us); rst = null; er.textContent = '';
+      $('#fg2').classList.add('hide'); $('#fg1').classList.remove('hide'); $$('.tabs button')[0].click(); $('#l-err').innerHTML = '<span class="ok">Password reset. Please sign in.</span>'
+    };
+    $('#out').onclick = () => { sess = null; try { sessionStorage.removeItem('cg_s') } catch (e) { } location.hash = 'login'; route() };
+
+    /* ---------- LPU campus simulation ---------- */
+    const W = 320, H = 180;
+    const BL = [
+      { id: 'gate', n: 'Main Gate', t: 'f', area: 30, base: 18, amp: 8, ph: 0, x: 60, y: 170 },
+      { id: 'food', n: 'Food Court', t: 'f', area: 30, base: 20, amp: 10, ph: 2, x: 175, y: 70 },
+      { id: 'lib', n: 'Library', t: 'f', area: 36, base: 22, amp: 8, ph: 4, x: 320, y: 130 },
+      { id: 'aud', n: 'Sandhi Auditorium', t: 'f', area: 36, base: 12, amp: 6, ph: 1, x: 470, y: 60 },
+      { id: 'spt', n: 'Sports Complex', t: 'f', area: 44, base: 14, amp: 8, ph: 3, x: 585, y: 140 },
+      { id: 'b32', n: 'Block 32', t: 'c', area: 28, base: 16, amp: 6, ph: 5, x: 180, y: 260 },
+      { id: 'b34', n: 'Block 34', t: 'c', area: 28, base: 16, amp: 6, ph: 6, x: 340, y: 262 },
+      { id: 'b38', n: 'Block 38', t: 'c', area: 28, base: 14, amp: 6, ph: 7, x: 500, y: 232 },
+      { id: 'mess', n: 'Central Mess', t: 'f', area: 40, base: 24, amp: 12, ph: 8, x: 240, y: 180 },
+      { id: 'park', n: 'Central Park', t: 'f', area: 60, base: 10, amp: 5, ph: 9, x: 410, y: 172 },
+      { id: 'b13', n: 'Block 13', t: 'c', area: 28, base: 15, amp: 6, ph: 10, x: 60, y: 262 },
+      { id: 'b41', n: 'Block 41', t: 'c', area: 28, base: 15, amp: 6, ph: 11, x: 600, y: 255 }];
+    const B = Object.fromEntries(BL.map(z => [z.id, z]));
+    const ED = [['gate', 'food', 260], ['gate', 'b32', 320], ['gate', 'lib', 450], ['food', 'lib', 230], ['food', 'b32', 300], ['b32', 'b34', 180], ['b34', 'b38', 200], ['b32', 'lib', 240], ['b34', 'lib', 190], ['lib', 'aud', 200], ['lib', 'b38', 280], ['aud', 'spt', 180], ['aud', 'b38', 250], ['spt', 'b38', 230], ['gate', 'b13', 200], ['b13', 'b32', 220], ['food', 'mess', 200], ['mess', 'lib', 150], ['mess', 'b32', 160], ['mess', 'b34', 200], ['park', 'lib', 150], ['park', 'aud', 190], ['park', 'b34', 180], ['park', 'b38', 200], ['b38', 'b41', 160], ['spt', 'b41', 220]];
+    let alerts = [], running = false, surge = {}, muted = false, ac = null, uid = 0, simT = -9e9, hA = [], hF = [], rp = [];
+    BL.forEach(z => { z.p = []; z.hist = []; z.lvl = 0; z.cd = {}; z.s = z.base; z.cnt = 0; z.dens = 0; z.slope = 0; z.pred = 0; z.eta = null });
+    $('#cams').innerHTML = BL.map((z, i) => `<div class="card"><div class="hd"><b>CAM-${String(i + 1).padStart(2, '0')} · ${z.n}</b><span class="badge s0" id="b-${z.id}">SAFE</span></div><canvas id="c-${z.id}" width="${W}" height="${H}"></canvas><div class="stats" style="grid-template-columns:repeat(3,1fr)"><div>People<b id="n-${z.id}">0</b></div><div>Density<b id="d-${z.id}">0</b></div><div>In 60s<b id="f-${z.id}">0</b></div></div></div>`).join('');
+    const opts = BL.map(z => `<option value="${z.id}">${z.n}</option>`).join('');
+    $('#sz').innerHTML = opts; $('#rf').innerHTML = opts; $('#rt').innerHTML = opts; $('#rf').value = 'gate'; $('#rt').value = 'lib'; $('#pf').innerHTML = opts; $('#pt').innerHTML = opts; $('#pf').value = 'b32'; $('#pt').value = 'b38';
+    const th = () => [+$('#th1').value || 1.5, +$('#th2').value || 2.5];
+    const exm = () => { const v = $('#exm').value; return v === '' ? 50 : Math.max(0, Math.min(59, +v)) };
+    const nm = ['SAFE', 'BUSY', 'CRITICAL'], col = ['var(--ok)', 'var(--wn)', 'var(--cr)'];
+    function spawn(z) { const x = 10 + Math.random() * (W - 20), y = H * .34 + Math.random() * (H * .66 - 14); z.p.push({ x, y, vx: (Math.random() - .5) * 24, vy: (Math.random() - .5) * 16, c: .82 + Math.random() * .17, h: Math.floor(Math.random() * 360), id: ++uid }) }
+    function step(dt) {
+      const x0 = 8, x1 = W - 8, y0 = H * .32, y1 = H - 8; BL.forEach(z => z.p.forEach(p => {
+        if (Math.random() < dt * .6) { p.vx = (Math.random() - .5) * 24; p.vy = (Math.random() - .5) * 16 } p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.x < x0) { p.x = x0; p.vx = Math.abs(p.vx) } else if (p.x > x1) { p.x = x1; p.vx = -Math.abs(p.vx) }
+        if (p.y < y0) { p.y = y0; p.vy = Math.abs(p.vy) } else if (p.y > y1) { p.y = y1; p.vy = -Math.abs(p.vy) }
+      }))
+    }
+    /* class-exit wave: academic blocks fill first, facilities a few minutes later */
+    function wave(t) { const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60, e = ((m - exm()) % 60 + 60) % 60; let u = e < 8 ? e / 8 : -1; if (t - simT < 60000) u = Math.max(u, (t - simT) / 60000); return u }
+    const bo = (z, u) => u < 0 ? 0 : z.t === 'c' ? 75 * Math.sin(Math.PI * u) : u > .25 ? (z.id === 'mess' ? 60 : 40) * Math.sin(Math.PI * (u - .25) / .75) : 0;
+    function sample(t) {
+      const u = wave(t); let ta = 0, tf = 0; BL.forEach(z => {
+        const sg = (surge[z.id] || 0) > t ? 36 : 0;
+        z.s += (Math.max(2, z.base + z.amp * Math.sin(t / 14000 + z.ph) + (Math.random() - .5) * 3 + sg + bo(z, u)) - z.s) * .25; const n = Math.round(z.s);
+        while (z.p.length < n) spawn(z); while (z.p.length > n) z.p.splice(Math.floor(Math.random() * z.p.length), 1);
+        z.cnt = z.p.filter(p => p.c > .84).length; z.dens = z.cnt / z.area; z.hist.push(z.dens); if (z.hist.length > 90) z.hist.shift();
+        const k = Math.min(25, z.hist.length), a = z.hist.slice(-k); let sx = 0, sy = 0, sxy = 0, sxx = 0; a.forEach((y, i) => { sx += i; sy += y; sxy += i * y; sxx += i * i }); const dn = k * sxx - sx * sx; z.slope = k > 4 && dn ? (k * sxy - sx * sy) / dn : 0;
+        z.pred = Math.max(0, z.dens + z.slope * 60); const [w, c] = th(); z.eta = z.slope > .002 && z.dens < c ? (c - z.dens) / z.slope : null;
+        const nl = z.dens >= c ? 2 : z.dens >= w ? 1 : 0;
+        if (nl === 2) raise(z, 'c', 'CRITICAL: ' + z.n + ' at ' + z.dens.toFixed(2) + ' p/m². Avoid this area, check the Route Advisor. Volunteers: open exits.', t);
+        else if (z.eta !== null && z.eta <= 90 && z.pred >= c) raise(z, 'w', 'EARLY WARNING: ' + z.n + ' may turn critical in about ' + Math.round(z.eta) + 's (now ' + z.dens.toFixed(2) + ' p/m²).', t);
+        z.lvl = nl; if (z.t === 'c') ta += z.cnt; else tf += z.cnt
+      });
+      hA.push(ta); hF.push(tf); if (hA.length > 120) { hA.shift(); hF.shift() } ui()
+    }
+    function raise(z, k, msg, t) { if ((z.cd[k] || 0) > t) return; z.cd[k] = t + 30000; alerts.unshift({ id: ++uid, k, msg, t: new Date(), ack: null, z: z.n }); if (alerts.length > 60) alerts.pop(); toast(msg, k); beep(k) }
+    function toast(m, k) { const e = $('#toast'); e.textContent = m; e.style.background = k === 'c' ? 'var(--cr)' : '#b8860b'; e.classList.remove('hide'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('hide'), 5000) }
+    function beep(k) { if (muted) return; try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = k === 'c' ? 880 : 520; g.gain.value = .05; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .25) } catch (e) { } }
+    /* route advisor: Dijkstra, edge time = distance / 75 m per min, slowed by crowd at both ends */
+    const cf = z => 1 + Math.max(0, z.dens - .8) * .9, ew = (a, b) => ED.find(e => (e[0] === a && e[1] === b) || (e[1] === a && e[0] === b))[2];
+    function sp(a, b, crowd) {
+      const D = {}, P = {}, Q = new Set(BL.map(z => z.id)); BL.forEach(z => D[z.id] = 1e9); D[a] = 0;
+      while (Q.size) {
+        let u = null; Q.forEach(k => { if (u === null || D[k] < D[u]) u = k }); if (u === b || D[u] >= 1e9) break; Q.delete(u);
+        ED.forEach(([x, y, d]) => { const v = x === u ? y : y === u ? x : null; if (!v || !Q.has(v)) return; const w = d / 75 * (crowd ? (cf(B[u]) + cf(B[v])) / 2 : 1); if (D[u] + w < D[v]) { D[v] = D[u] + w; P[v] = u } })
+      }
+      const p = [b]; while (p[0] !== a && P[p[0]]) p.unshift(P[p[0]]); return p
+    }
+    const tm = p => p.slice(1).reduce((s, k, i) => s + ew(p[i], k) / 75 * (cf(B[p[i]]) + cf(B[k])) / 2, 0);
+    function plan() {
+      const a = $('#pf').value, b = $('#pt').value, mins = +$('#pm').value || 0, fac = $('#pr').value === 'f', o = $('#po');
+      if (a === b) { o.textContent = 'Pick two different places.'; return }
+      const sm = sp(a, b, true), dr = sp(a, b, false), eta = tm(sm), etd = tm(dr), buf = fac ? 2 : 1, sl = mins - eta - buf, lv = new Date(Date.now() + Math.max(0, sl) * 6e4).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      o.innerHTML = `<div class="al" style="border-color:${sl >= 0 ? 'var(--ok)' : 'var(--cr)'}"><b>${sl >= 0 ? 'You can make it' : 'You will be about ' + Math.ceil(-sl) + ' min late'}</b><br>${sm.map(k => B[k].n).join(' → ')}<br>Walk ≈ ${eta.toFixed(1)} min${etd - eta > .2 ? ' (saves ' + (etd - eta).toFixed(1) + ' min vs shortest path)' : ''}<br>${sl >= 0 ? 'Leave by <b>' + lv + '</b>. ' : 'Leave right now. '}${fac ? 'Arrive ' + buf + ' min early so the class is settled before you start.' : 'Reaching on time protects your attendance.'}</div>`
+    }
+    function mess() {
+      const a = $('#pf').value, r = ['mess', 'food'].map(k => { const z = B[k], w = z.cnt * .3, wk = tm(sp(a, k, true)); return { z, w, wk, t: w + wk } }).sort((x, y) => x.t - y.t);
+      $('#mo').innerHTML = r.map((x, i) => `<div class="al" style="border-color:${i ? 'var(--wn)' : 'var(--ok)'}"><b>${i ? 'Alternative' : 'Best now'}: ${x.z.n}</b> <span class="badge s${x.z.lvl}">${nm[x.z.lvl]}</span><br>${x.z.cnt} people · queue ≈ ${x.w.toFixed(0)} min · walk ≈ ${x.wk.toFixed(1)} min<br><b>Total ≈ ${x.t.toFixed(0)} min</b></div>`).join('')
+    }
+    $('#demo').onclick = () => { simT = Date.now(); $('#pf').value = 'b32'; $('#pt').value = 'b38'; $('#pm').value = 8; toast('Demo: class exit started. Blocks fill first.', 'w'); setTimeout(() => toast('Demo: Mess, Food Court and Library are filling. Check the Mess advisor.', 'w'), 20000); setTimeout(() => { surge.mess = Date.now() + 45000; toast('Demo: surge at Central Mess. Advisor should switch.', 'c') }, 35000) };
+    function showRoute() {
+      const a = $('#rf').value, b = $('#rt').value, o = $('#rr'); if (a === b) { rp = []; o.textContent = 'Choose two different places.'; return }
+      const sm = sp(a, b, true), dr = sp(a, b, false), ts = tm(sm), td = tm(dr), nn = p => p.map(k => B[k].n).join(' → '), bz = dr.filter(k => B[k].lvl > 0).map(k => B[k].n); rp = sm;
+      o.innerHTML = `<div class="al" style="border-color:var(--ok)"><b>Recommended (avoids crowd)</b><br>${nn(sm)}<br><b>about ${ts.toFixed(1)} min walk</b></div><div class="al"><b>Shortest path</b><br>${nn(dr)}<br>about ${td.toFixed(1)} min in the current crowd${bz.length ? '<br>Crowded on the way: ' + bz.join(', ') : ''}</div>` + (td - ts > .2 ? `<div class="ok">Saves about ${(td - ts).toFixed(1)} min.</div>` : '<div class="ok">The shortest path is already the best right now.</div>')
+    }
+    $('#rf').onchange = $('#rt').onchange = showRoute;
+    function ui() {
+      let tot = 0, ad = 0, risk = 0; const c = th()[1]; BL.forEach(z => {
+        tot += z.cnt; ad += z.dens; if (z.lvl > 0 || (z.eta !== null && z.eta < 90)) risk++;
+        const b = $('#b-' + z.id); b.className = 'badge s' + z.lvl; b.textContent = nm[z.lvl]; $('#n-' + z.id).textContent = z.cnt; $('#d-' + z.id).textContent = z.dens.toFixed(2); $('#f-' + z.id).textContent = z.pred.toFixed(2)
+      });
+      $('#k1').textContent = tot; $('#k2').textContent = (ad / BL.length).toFixed(2); $('#k3').textContent = risk; $('#k4').textContent = alerts.filter(a => !a.ack).length;
+      $('#bl').innerHTML = [...BL].sort((a, b) => b.dens - a.dens).map(z => { const tr = z.slope * 60; return `<div class="br"><span>${z.n}</span><div class="bar"><i style="width:${Math.min(100, z.dens / (c * 1.2) * 100)}%;background:${col[z.lvl]}"></i></div><b>${z.cnt}</b><span class="badge s${z.lvl}">${tr > .05 ? '▲' : tr < -.05 ? '▼' : '●'} ${nm[z.lvl]}</span></div>` }).join('');
+      const t = Date.now(), u = wave(t), d = new Date(), m = d.getMinutes() + d.getSeconds() / 60, ex = exm(), r = ((ex - m) % 60 + 60) % 60;
+      $('#cx').innerHTML = u >= 0 ? '<b>Class exit in progress.</b> Academic blocks are crowded now; Food Court, Library and Main Gate fill up in the next few minutes. Check the Route Advisor before you move.' : '<b>Next class exit in ' + Math.floor(r) + 'm ' + Math.floor(r % 1 * 60) + 's</b> (at :' + String(ex).padStart(2, '0') + ' every hour, demo schedule). Plan your route a few minutes early.';
+      $('#als').innerHTML = alerts.length ? alerts.slice(0, 12).map(a => `<div class="al ${a.k === 'c' ? 'c' : ''} ${a.ack ? 'd' : ''}"><b>${a.t.toLocaleTimeString()}</b> ${esc(a.msg)} ${a.ack ? '<i>(acknowledged by ' + esc(a.ack) + ')</i>' : '<button class="btn sm g" data-a="' + a.id + '">Acknowledge</button>'}</div>`).join('') : '<span style="color:var(--mut)">No alerts yet. All zones are calm.</span>';
+      showRoute(); plan(); mess(); drawMap(); drawTrend()
+    }
+    $('#als').onclick = e => { const id = e.target.dataset.a; if (!id) return; const a = alerts.find(x => x.id == id), u = me(); if (a && u) { a.ack = u.name; ui() } };
+    $('#clr').onclick = () => { alerts = alerts.filter(a => !a.ack); ui() };
+    $('#mute').onclick = e => { muted = !muted; e.target.textContent = muted ? 'Sound off' : 'Sound on' };
+    $('#surge').onclick = () => { surge[$('#sz').value] = Date.now() + 45000; toast('Surge simulation started on ' + $('#sz').selectedOptions[0].text, 'w') };
+    $('#sim').onclick = () => { simT = Date.now(); toast('Class exit simulation started. Watch the blocks, then the nearby facilities.', 'w') };
+    /* ---------- real campus map (Leaflet) ---------- */
+    /* default positions are approximate: schematic x,y converted to lat/lng around the LPU campus. Use "Edit positions" to place each marker exactly. */
+    const LL0 = (x, y) => [31.2570 - (y - 60) * 0.0000155, 75.7000 + (x - 60) * 0.0000140];
+    let LLS = {}; try { LLS = JSON.parse(localStorage.getItem('cg_ll') || '{}') } catch (e) { }
+    BL.forEach(z => { z.ll = LLS[z.id] || LL0(z.x, z.y) });
+    let lmap = null, lmk = {}, led = [], lrt = null, mapEditing = false;
+    const lvlHex = ['#2ecc8f', '#f5b942', '#ff5468'];
+    function initMap() {
+      const el = $('#map'); if (lmap || !el.offsetWidth || typeof L === 'undefined') return;
+      lmap = L.map(el, { zoomControl: true, attributionControl: true }).setView([31.2552, 75.7040], 16);
+      const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles © Esri' });
+      const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' });
+      sat.addTo(lmap); L.control.layers({ 'Satellite': sat, 'Street': osm }, null, { position: 'topright' }).addTo(lmap);
+      ED.forEach(([a, b]) => { const l = L.polyline([B[a].ll, B[b].ll], { color: '#ffffff', weight: 2, opacity: .35, dashArray: '4 6' }).addTo(lmap); led.push([a, b, l]) });
+      lrt = L.polyline([], { color: '#f47b20', weight: 6, opacity: .95 }).addTo(lmap);
+      BL.forEach(z => {
+        const ic = L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="mk ${z.t === 'c' ? 'ac' : ''}"><div class="c"></div><div class="l">${z.n}</div></div>` });
+        const m = L.marker(z.ll, { icon: ic, draggable: false, zIndexOffset: z.cnt }).addTo(lmap);
+        m.on('drag', () => { z.ll = [m.getLatLng().lat, m.getLatLng().lng]; mapLines() });
+        m.on('dragend', () => { LLS[z.id] = z.ll; try { localStorage.setItem('cg_ll', JSON.stringify(LLS)) } catch (e) { } });
+        lmk[z.id] = m
+      });
+      lmap.fitBounds(L.latLngBounds(BL.map(z => z.ll)).pad(.25));
+      $('#mapEdit').onclick = () => { mapEditing = !mapEditing; BL.forEach(z => mapEditing ? lmk[z.id].dragging.enable() : lmk[z.id].dragging.disable()); $('#mapEdit').textContent = mapEditing ? 'Done editing' : 'Edit positions'; $('#mapReset').classList.toggle('hide', !mapEditing) };
+      $('#mapReset').onclick = () => { LLS = {}; try { localStorage.removeItem('cg_ll') } catch (e) { } BL.forEach(z => { z.ll = LL0(z.x, z.y); lmk[z.id].setLatLng(z.ll) }); mapLines(); lmap.fitBounds(L.latLngBounds(BL.map(z => z.ll)).pad(.25)) }
+    }
+    function mapLines() { led.forEach(([a, b, l]) => l.setLatLngs([B[a].ll, B[b].ll])); if (lrt) lrt.setLatLngs(rp.map(k => B[k].ll)) }
+    function drawMap() {
+      initMap(); if (!lmap) return; lmap.invalidateSize();
+      lrt.setLatLngs(rp.map(k => B[k].ll));
+      BL.forEach(z => {
+        const m = lmk[z.id], e = m.getElement(); if (!e) return; const c = e.querySelector('.c'), r = 14 + Math.min(18, z.cnt / 4);
+        c.style.width = c.style.height = (r * 2) + 'px'; c.style.background = lvlHex[z.lvl] + 'dd'; c.textContent = z.cnt; m.setZIndexOffset(z.cnt)
+      })
+    }
+    function drawTrend() {
+      const c = $('#tr').getContext('2d'), w = 640, h = 200; c.clearRect(0, 0, w, h); const mx = Math.max(10, ...hA, ...hF) * 1.15, X = i => 40 + i / 119 * (w - 50), Y = v => h - 24 - v / mx * (h - 40);
+      c.strokeStyle = '#22304d'; c.fillStyle = '#8fa0c4'; c.font = '11px system-ui'; for (let i = 0; i <= 4; i++) { const y = Y(mx * i / 4); c.beginPath(); c.moveTo(40, y); c.lineTo(w - 10, y); c.stroke(); c.fillText(Math.round(mx * i / 4), 6, y + 4) }
+      [[hA, '#f47b20', 'Academic blocks'], [hF, '#4f8cff', 'Facilities']].forEach(([a, cl, l], j) => { c.strokeStyle = cl; c.lineWidth = 2.5; c.beginPath(); a.forEach((v, i) => { const x = X(120 - a.length + i); i ? c.lineTo(x, Y(v)) : c.moveTo(x, Y(v)) }); c.stroke(); c.fillStyle = cl; c.fillRect(50 + j * 140, 6, 10, 10); c.fillStyle = '#e8eefc'; c.fillText(l, 66 + j * 140, 15) });
+      c.fillStyle = '#8fa0c4'; c.fillText('last 2 minutes, people detected', w - 200, h - 6)
+    }
+    function draw(z, t) {
+      const c = $('#c-' + z.id).getContext('2d'), g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#10182a'); g.addColorStop(1, '#1b2438'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.strokeStyle = '#ffffff10'; c.beginPath(); for (let i = -6; i <= 6; i++) { c.moveTo(W / 2 + i * 14, H * .28); c.lineTo(W / 2 + i * 64, H) } c.stroke();
+      if ($('#hm').checked) { const cs = 32, gr = {}; z.p.forEach(p => { const k = Math.floor(p.x / cs) + ',' + Math.floor(p.y / cs); gr[k] = (gr[k] || 0) + 1 }); for (const k in gr) { const [i, j] = k.split(',').map(Number), v = Math.min(1, gr[k] / 5); c.fillStyle = `hsla(${120 - 120 * v},90%,50%,${.18 + .35 * v})`; c.fillRect(i * cs, j * cs, cs, cs) } }
+      const bc = ['#2ecc8f', '#f5b942', '#ff5468'][z.lvl], bx = $('#bx').checked;
+      [...z.p].sort((a, b) => a.y - b.y).forEach(p => { const s = .4 + .6 * p.y / H; c.fillStyle = `hsl(${p.h},35%,45%)`; c.beginPath(); c.ellipse(p.x, p.y - 8 * s, 4 * s, 8 * s, 0, 0, 7); c.fill(); c.fillStyle = '#d9b99b'; c.beginPath(); c.arc(p.x, p.y - 18 * s, 3.2 * s, 0, 7); c.fill(); if (bx && p.c > .84) { c.strokeStyle = bc; c.lineWidth = 1; c.strokeRect(p.x - 6 * s, p.y - 23 * s, 12 * s, 26 * s) } });
+      c.fillStyle = '#000a'; c.fillRect(0, 0, W, 18); c.fillStyle = '#e8eefc'; c.font = '10px monospace'; c.fillText('CAM-' + String(BL.indexOf(z) + 1).padStart(2, '0') + ' ' + z.n.toUpperCase() + '  ' + new Date().toLocaleTimeString(), 6, 12);
+      if (Math.floor(t / 600) % 2) { c.fillStyle = '#ff5468'; c.beginPath(); c.arc(W - 12, 9, 4, 0, 7); c.fill() }
+      c.fillStyle = '#e8eefc'; c.fillText('Detected: ' + z.cnt, W - 84, H - 6); if (z.lvl === 2) { c.strokeStyle = '#ff5468'; c.lineWidth = 4; c.strokeRect(2, 2, W - 4, H - 4) }
+    }
+    let last = 0, lastS = 0; function loop(t) { if (!running) return; const dt = Math.min(.1, (t - last) / 1000 || .016); last = t; step(dt); const now = Date.now(); if (now - lastS >= 1000) { lastS = now; sample(now) } BL.forEach(z => draw(z, t)); requestAnimationFrame(loop) }
+    function users_ui() {
+      const u = me(); $('#usr').classList.toggle('hide', u.role !== 'admin'); if (u.role !== 'admin') return;
+      $('#ut').innerHTML = '<tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr>' + users().map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.email)}</td><td>${x.role}</td><td>${x.email === u.email ? '' : '<button class="btn r sm" data-d="' + esc(x.email) + '">Remove</button>'}</td></tr>`).join('')
+    }
+    $('#ut').onclick = e => { const d = e.target.dataset.d; if (d && me() && me().role === 'admin') { saveU(users().filter(x => x.email !== d)); users_ui() } };
+
+    function route() {
+      const h = location.hash.slice(1) || 'login', u = me();
+      if (h === 'dashboard' && !u) { sess = null; location.hash = 'login'; return }
+      if (h === 'dashboard') {
+        $('#auth').classList.add('hide'); $('#app').classList.remove('hide'); $('#who').textContent = u.name; $('#role').textContent = u.role.toUpperCase(); $('#adm').classList.toggle('hide', u.role !== 'admin'); users_ui();
+        if (!running) { running = true; requestAnimationFrame(loop) }
+      }
+      else { running = false; $('#app').classList.add('hide'); $('#auth').classList.remove('hide'); if (u) { location.hash = 'dashboard' } }
+    }
+    addEventListener('hashchange', route); route();
+  </script>
+</body>
+
+</html>
